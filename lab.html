@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title>Lab | Siwar Soula</title>
+    <meta name="description" content="Early 3D experiments and visual studies in Blender by Siwar Soula." />
+    
+    <!-- Favicon -->
+    <link rel="shortcut icon" type="image/png" href="/siw-ss.github.io/assets/siw-fav-_T9Wg_m0.png" />
+    
+    <!-- Box Icons -->
+    <link href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css" rel="stylesheet" />
+    
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- Theme Detection -->
+    <script>
+      (function() {
+        try {
+          const theme = localStorage.getItem('theme');
+          if (theme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch(e) {}
+      })();
+    </script>
+    
+    <!-- Stylesheet -->
+    
+    <style>
+      .lab-page {
+        min-height: 100vh;
+        padding: 4rem 2rem;
+        background: var(--bg-color, #0f0f1e);
+        transition: background 0.3s ease;
+      }
+      
+      .lab-header {
+        max-width: 60rem;
+        margin: 0 auto 3rem;
+        text-align: center;
+      }
+      
+      .lab-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text-primary, #fff);
+        margin-bottom: 0.5rem;
+        font-family: 'Space Grotesk', sans-serif;
+        letter-spacing: -0.02em;
+      }
+      
+      .lab-header p {
+        font-size: 1rem;
+        color: var(--text-secondary, #a0a0b0);
+        font-weight: 400;
+        letter-spacing: 0.5px;
+      }
+      
+      .lab-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        color: var(--text-secondary, #a0a0b0);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: color 0.2s ease;
+      }
+      
+      .lab-back:hover {
+        color: var(--text-primary, #fff);
+      }
+      
+      .lab-grid {
+        max-width: 80rem;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(1px, 1fr));
+        gap: 1.5rem;
+      }
+      
+      @media (min-width: 1024px) {
+        .lab-grid {
+          grid-template-columns: repeat(12, 1fr);
+          gap: 1.5rem;
+        }
+      }
+      
+      .lab-card {
+        border-radius: 1rem;
+        overflow: hidden;
+        background: var(--card-bg, #1a1a2e);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+      }
+      
+      .lab-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      }
+      
+      .lab-card-image {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      
+      .lab-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s ease;
+      }
+      
+      .lab-card:hover .lab-card-image img {
+        transform: scale(1.03);
+      }
+      
+      .lab-vases {
+        grid-column: span 12;
+      }
+      
+      .lab-vases .lab-card-image {
+        aspect-ratio: 16 / 9;
+      }
+      
+      .lab-tree {
+        grid-column: span 12;
+      }
+      
+      .lab-tree .lab-card-image {
+        aspect-ratio: 1 / 1;
+        max-width: 25rem;
+      }
+      
+      @media (min-width: 1024px) {
+        .lab-vases {
+          grid-column: span 7;
+        }
+        
+        .lab-tree {
+          grid-column: span 5;
+          grid-row: 1;
+        }
+      }
+      
+      .lab-card-caption {
+        padding: 1.25rem;
+        background: var(--card-bg, #1a1a2e);
+      }
+      
+      .lab-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary, #fff);
+        margin-bottom: 0.5rem;
+        font-family: 'Space Grotesk', sans-serif;
+      }
+      
+      .lab-card-note {
+        font-size: 0.9rem;
+        color: var(--text-secondary, #a0a0b0);
+        line-height: 1.5;
+        font-weight: 400;
+      }
+      
+      /* Lightbox Modal */
+      .lab-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 999;
+        backdrop-filter: blur(2px);
+      }
+      
+      .lab-modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.2s ease;
+      }
+      
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      
+      .lab-modal-content {
+        position: relative;
+        max-width: 90vw;
+        max-height: 90vh;
+        background: transparent;
+      }
+      
+      .lab-modal-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0.5rem;
+      }
+      
+      .lab-modal-close {
+        position: absolute;
+        top: -2.5rem;
+        right: 0;
+        background: none;
+        border: none;
+        color: var(--text-primary, #fff);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s ease;
+      }
+      
+      .lab-modal-close:hover {
+        color: var(--text-secondary, #a0a0b0);
+      }
+      
+      /* Light theme adjustments */
+      [data-theme="light"] .lab-page {
+        --bg-color: #f5f5f8;
+        --text-primary: #1a1a2e;
+        --text-secondary: #6a6a7a;
+        --card-bg: #fff;
+      }
+      
+      [data-theme="light"] .lab-card-image {
+        background: linear-gradient(135deg, #e5e5ea 0%, #f5f5f8 100%);
+      }
+    </style>
+    <link rel="stylesheet" crossorigin href="/siw-ss.github.io/assets/main-DTpiEGtR.css">
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-container">
+        <a href="./index.html" class="nav-logo">
+          <span class="logo-text">SIWAR</span>
+          <span class="logo-dot"></span>
+        </a>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="./index.html" class="nav-link">Home</a></li>
+          <li><a href="./index.html#about" class="nav-link">About</a></li>
+          <li><a href="./index.html#skills" class="nav-link">Skills</a></li>
+          <li><a href="./index.html#works" class="nav-link">Works</a></li>
+          <li><a href="./index.html#ai-showcase" class="nav-link">AI Showcase</a></li>
+          <li><a href="./index.html#contact" class="nav-link">Contact</a></li>
+        </ul>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+          <i class="bx bx-moon"></i>
+        </button>
+        <div class="nav-toggle" id="nav-toggle">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </nav>
+
+    <main class="lab-page">
+      <a href="./index.html" class="lab-back">← Back Home</a>
+      
+      <header class="lab-header">
+        <h1>Lab</h1>
+        <p>Early 3D experiments and visual studies in Blender.</p>
+      </header>
+
+      <div class="lab-grid">
+        <!-- Vases Card -->
+        <div class="lab-card lab-vases" data-modal="modal-vases">
+          <div class="lab-card-image">
+            <img 
+              src="/siw-ss.github.io/assets/first-image-three-vases-scene-Ba7GAHBV.png" 
+              alt="Minimalist Vases - Form & lighting study"
+              loading="lazy"
+            />
+          </div>
+          <div class="lab-card-caption">
+            <h2 class="lab-card-title">Minimalist Vases</h2>
+            <p class="lab-card-note">Form & lighting study — experimenting with warm rim shadows and smooth shading.</p>
+          </div>
+        </div>
+
+        <!-- Cherry Blossom Diorama Card -->
+        <div class="lab-card lab-tree" data-modal="modal-tree">
+          <div class="lab-card-image">
+            <img 
+              src="/siw-ss.github.io/assets/second-image-pink-tree-lake-Cm7Auxlr.png" 
+              alt="Cherry Blossom Diorama - First Blender diorama"
+              loading="lazy"
+            />
+          </div>
+          <div class="lab-card-caption">
+            <h2 class="lab-card-title">Cherry Blossom Diorama</h2>
+            <p class="lab-card-note">First Blender diorama — depth of field, glossy shaders & petal scatter.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Lightbox Modals -->
+    <div class="lab-modal" id="modal-vases">
+      <div class="lab-modal-content">
+        <button class="lab-modal-close" aria-label="Close modal">
+          <i class="bx bx-x"></i>
+        </button>
+        <img 
+          class="lab-modal-image"
+          src="/siw-ss.github.io/assets/first-image-three-vases-scene-Ba7GAHBV.png" 
+          alt="Minimalist Vases - Full size"
+        />
+      </div>
+    </div>
+
+    <div class="lab-modal" id="modal-tree">
+      <div class="lab-modal-content">
+        <button class="lab-modal-close" aria-label="Close modal">
+          <i class="bx bx-x"></i>
+        </button>
+        <img 
+          class="lab-modal-image"
+          src="/siw-ss.github.io/assets/second-image-pink-tree-lake-Cm7Auxlr.png" 
+          alt="Cherry Blossom Diorama - Full size"
+        />
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <h3 class="footer-title">SIWAR SOULA</h3>
+          <p class="footer-text">
+            Thank you for visiting my portfolio! </br> Be welcome to contact me for
+            future collaborations on exciting projects!
+          </p>
+          <div class="footer-social">
+            <a
+              href="https://github.com/siw-ss"
+              target="_blank"
+              class="social-icon"
+              data-tooltip="GitHub"
+            >
+              <i class="bx bxl-github"></i>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/siwar-soula-6baa06199/"
+              target="_blank"
+              class="social-icon"
+              data-tooltip="LinkedIn"
+            >
+              <i class="bx bxl-linkedin"></i>
+            </a>
+          </div>
+          <p class="footer-copy">
+            &copy; 2026 Siwar Soula. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Theme toggle initialization (mirror from main theme-toggle behavior)
+      function initThemeToggle() {
+        const themeToggle = document.getElementById('theme-toggle');
+        if (!themeToggle) return;
+
+        const updateMoonIcon = () => {
+          const currentTheme = localStorage.getItem('theme') || 'dark';
+          const icon = themeToggle.querySelector('i');
+          if (icon) {
+            icon.className = currentTheme === 'light' ? 'bx bx-sun' : 'bx bx-moon';
+          }
+        };
+
+        updateMoonIcon();
+
+        themeToggle.addEventListener('click', () => {
+          const currentTheme = localStorage.getItem('theme') || 'dark';
+          const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+          
+          localStorage.setItem('theme', newTheme);
+          document.documentElement.setAttribute('data-theme', newTheme);
+          updateMoonIcon();
+        });
+      }
+
+      // Lightbox functionality
+      function initLightbox() {
+        const cards = document.querySelectorAll('.lab-card');
+        const modals = document.querySelectorAll('.lab-modal');
+        const closeButtons = document.querySelectorAll('.lab-modal-close');
+
+        cards.forEach(card => {
+          card.addEventListener('click', () => {
+            const modalId = card.getAttribute('data-modal');
+            const modal = document.getElementById(modalId);
+            if (modal) {
+              modal.classList.add('active');
+              document.body.style.overflow = 'hidden';
+            }
+          });
+        });
+
+        closeButtons.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const modal = btn.closest('.lab-modal');
+            if (modal) {
+              modal.classList.remove('active');
+              document.body.style.overflow = 'auto';
+            }
+          });
+        });
+
+        modals.forEach(modal => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+              modal.classList.remove('active');
+              document.body.style.overflow = 'auto';
+            }
+          });
+        });
+
+        // Esc key to close modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            modals.forEach(modal => {
+              modal.classList.remove('active');
+              document.body.style.overflow = 'auto';
+            });
+          }
+        });
+      }
+
+      // Mobile nav toggle
+      function initMobileNav() {
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        
+        if (navToggle && navMenu) {
+          navToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+          });
+
+          const navLinks = navMenu.querySelectorAll('.nav-link');
+          navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+              navMenu.classList.remove('active');
+            });
+          });
+        }
+      }
+
+      // Initialize on load
+      document.addEventListener('DOMContentLoaded', () => {
+        initThemeToggle();
+        initLightbox();
+        initMobileNav();
+      });
+    </script>
+  </body>
+</html>
