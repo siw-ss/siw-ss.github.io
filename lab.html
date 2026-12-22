@@ -103,6 +103,9 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
       }
       
       .lab-card:hover {
@@ -119,6 +122,7 @@
         justify-content: center;
         position: relative;
         overflow: hidden;
+        flex-shrink: 0;
       }
       
       .lab-card-image img {
@@ -164,13 +168,8 @@
           order: 1;
         }
         
-        .lab-vases .lab-card {
-          max-height: 450px;
-        }
-        
         .lab-vases .lab-card-image {
-          aspect-ratio: auto;
-          height: 100%;
+          aspect-ratio: 16 / 9;
         }
         
         .lab-tree {
@@ -178,13 +177,8 @@
           order: 2;
         }
         
-        .lab-tree .lab-card {
-          max-height: 450px;
-        }
-        
         .lab-tree .lab-card-image {
-          aspect-ratio: auto;
-          height: 100%;
+          aspect-ratio: 1 / 1;
           max-width: 25rem;
         }
       }
@@ -192,6 +186,10 @@
       .lab-card-caption {
         padding: 1.25rem;
         background: var(--card-bg, #1a1a2e);
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
       }
       
       .lab-card-title {
