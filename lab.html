@@ -124,10 +124,9 @@
       .lab-card-image img {
         width: 100%;
         height: 100%;
-        object-fit: contain;
+        object-fit: cover;
         display: block;
         transition: transform 0.3s ease;
-        background: var(--card-bg, #1a1a2e);
       }
       
       .lab-card:hover .lab-card-image img {
@@ -150,7 +149,6 @@
       
       .lab-tree .lab-card-image {
         aspect-ratio: 1 / 1;
-        max-width: 25rem;
       }
       
       @media (min-width: 1024px) {
@@ -166,9 +164,18 @@
           order: 1;
         }
         
+        .lab-vases .lab-card-image {
+          aspect-ratio: 16 / 9;
+        }
+        
         .lab-tree {
           grid-column: 8 / span 5;
           order: 2;
+        }
+        
+        .lab-tree .lab-card-image {
+          aspect-ratio: 1 / 1;
+          max-width: 25rem;
         }
       }
       
